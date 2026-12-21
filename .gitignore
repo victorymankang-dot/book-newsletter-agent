@@ -1,0 +1,80 @@
+# ================================
+# Secrets & Environment Variables
+# ================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+secrets/
+credentials*.json
+*service_account*.json
+
+# ================================
+# Python
+# ================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Testing / Linting / Type Checking
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# ================================
+# Pipeline Runtime Data & Logs
+# ================================
+logs/
+*.log
+*.db
+*.sqlite3
+
+# 각 파이프라인 단계별 산출물 제외 (.gitkeep만 유지)
+data/raw/*
+!data/raw/.gitkeep
+data/selected/*
+!data/selected/.gitkeep
+data/drafts/*
+!data/drafts/.gitkeep
+data/reviewed/*
+!data/reviewed/.gitkeep
+data/published/*
+!data/published/.gitkeep
+
+# ================================
+# OS & IDE
+# ================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,47 @@
+# 5단계 신간 추천 뉴스레터 파이프라인 설정
+
+collect:
+  sources:
+    - yes24
+    - bookriot_rss
+    - aladin_rss
+    # 추가 선택 가능 소스: aladin, naver, google_books, nyt_books_rss, fivebooks_rss, bookbrowse_rss, publishers_weekly_rss
+  categories:
+    - "인문"
+    - "철학"
+    - "경영"
+    - "경제"
+    - "IT"
+    - "금융투자"
+  max_items_per_source: 30
+  lookback_days: 7
+
+select:
+  top_k: 5
+  min_score: 6.0
+  selection_log_path: "data/selected/selection_log.json"
+  exclude_keywords:
+    - "수험서"
+    - "문제집"
+    - "개정판"
+  deduplicate_by_isbn: true
+
+summarize:
+  tone: "Book Riot 스타일의 친근하고 전문적인 큐레이션 톤"
+  max_summary_chars: 300
+  include_target_audience: true
+  include_key_insights: true
+  enrich_short_bookriot: true
+  min_bookriot_chars: 350
+
+review:
+  min_pass_score: 0.8
+  max_retries: 2
+  check_metadata_consistency: true
+  check_hallucination: true
+
+publish:
+  channels:
+    - webhook
+  dry_run: true
+  newsletter_title: "이번 주 놓치지 말아야 할 신간 브리핑"
