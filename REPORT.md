@@ -39,7 +39,7 @@
 
 ### Book Riot 원문 URL 보강 (`1198자 → 3500자`) 이유
 - `bookriot_rss`에서 수집된 본문은 피드 저장 단계에서 **1,200자 상한으로 단어 경계 절단(`...`)**되거나 일부 글의 `<description>`이 350자 미만으로 짧아 개별 추천 도서·세부 맥락이 잘려 나가는 문제가 있습니다.
-- 이를 해결하기 위해 3단계 [`BookSummarizer.enrich_source_text`](file:///home/antigravity/book-newsletter-agent/src/book_newsletter/pipeline/summarizer.py#L149-L185)는 Book Riot 항목의 요약이 **350자 미만이거나 `...`로 끝나는 경우**, 먼저 `https://bookriot.com/robots.txt` 허용 여부를 런타임에 확인한 뒤 원문 `<article>` 본문을 최대 **3,500자**까지 추가 수집합니다.
+- 이를 해결하기 위해 3단계 [`BookSummarizer.enrich_source_text`](src/book_newsletter/pipeline/summarizer.py#L149-L185)는 Book Riot 항목의 요약이 **350자 미만이거나 `...`로 끝나는 경우**, 먼저 `https://bookriot.com/robots.txt` 허용 여부를 런타임에 확인한 뒤 원문 `<article>` 본문을 최대 **3,500자**까지 추가 수집합니다.
 - 실제 실행 로그에서도 `6 Must-Read Horror Books in Translation From Latin America` 항목이 **`1198자 → 3500자`**로 보강되었으며, 이 원문은 **요약 생성과 4단계 인용 근거 검증 전용**으로만 사용됩니다.
 
 ---
@@ -98,17 +98,17 @@ flowchart TD
 
 ## 5. 실행 기록
 
-### 1) 1~5단계 통합 실행 결과 (`newsletter.py --top-k 4 --max-yes24-per-cat 6`)
+### 1) 1~5단계 통합 실행 결과 (`newsletter.py --channel discord --send --top-k 4 --max-yes24-per-cat 6`)
 - **1단계 수집**: `yes24`(원시 18건 → 기간 내 3건), `bookriot_rss`(10건), `aladin_rss`(원시 150건 → 기간 내 114건) → 중복 병합 후 **126건**
 - **2단계 선별**: 선정 **4건** / 탈락 **122건** → `data/selected/selection_log.json`
 - **3단계 요약/인사이트**: 4건 초안 생성 (`gemini-3.5-flash-lite`) — Book Riot 항목 **원문 URL 보강(`1198자 → 3500자`)**
-- **4단계 자동 검수**: 통과 **4건** / 건너뜀 **0건** / 총 재작성 **0회** → `data/reviewed/verification_log.json`
-- **5단계 발행**: 미리보기 실행(`dry_run=True`) 및 로컬 아카이브 `data/published/newsletter_20261221.md` 저장 완료 (이후 Discord/Slack/Email 실제 채널 발행 테스트 완료)
+- **4단계 자동 검수**: 통과 **4건** / 건너뜀 **0건** / 총 재작성 **1회** → `data/reviewed/verification_log.json` (`트레이더 마인드셋` 일시적 503 오류 자동 복구 통과)
+- **5단계 발행**: **`channel=discord | published=True | items=4 | dry_run=False`** 및 로컬 아카이브 `data/published/newsletter_20261221.md` 저장 완료
 
 ### 2) `verification_log.json` 요약
 | 도서/큐레이션 제목 | 소스 | 코드 검수 | LLM 검수 | 품질 점수 | 재작성 횟수 | 최종 상태 |
 | --- | --- | :---: | :---: | ---: | ---: | :---: |
-| 트레이더 마인드셋 | `yes24` | 통과 | 통과 | `1.00` | `0` | **통과** |
+| 트레이더 마인드셋 | `yes24` | 통과 | 통과 | `1.00` | `1` | **통과** |
 | [큰글자도서] 운명을 바꾸는 초압축 경제 공부 | `aladin_rss` | 통과 | 통과 | `1.00` | `0` | **통과** |
 | AI는 어디서 돈을 버는가 | `aladin_rss` | 통과 | 통과 | `1.00` | `0` | **통과** |
 | 6 Must-Read Horror Books in Translation From Latin America | `bookriot_rss` | 통과 | 통과 | `1.00` | `0` | **통과** |
